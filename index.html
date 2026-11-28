@@ -1,0 +1,768 @@
+```html
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRILLIANT RP — Твоя новая история в КРМП Mobile</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифтов Montserrat и Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,700;0,800;0,900;1,800&display=swap" rel="stylesheet">
+    <!-- Иконки FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#04070d',
+                        cardbg: '#09101d',
+                        neonblue: '#0088ff',
+                        neoncyan: '#00d4ff',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #04070d;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Неоновые эффекты и свечения */
+        .neon-text-glow {
+            text-shadow: 0 0 20px rgba(0, 136, 255, 0.7), 0 0 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .neon-box-glow {
+            box-shadow: 0 0 25px rgba(0, 136, 255, 0.35), inset 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .neon-btn {
+            background: linear-gradient(135deg, #0066ff 0%, #0088ff 50%, #00d4ff 100%);
+            box-shadow: 0 0 25px rgba(0, 136, 255, 0.6), 0 0 50px rgba(0, 212, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .neon-btn:hover::before {
+            left: 100%;
+        }
+
+        .neon-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 35px rgba(0, 212, 255, 0.85), 0 0 70px rgba(0, 136, 255, 0.5);
+        }
+
+        .neon-btn:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        /* Стеклянные карточки */
+        .glass-card {
+            background: linear-gradient(160deg, rgba(13, 24, 46, 0.75) 0%, rgba(6, 11, 22, 0.9) 100%);
+            border: 1px solid rgba(0, 136, 255, 0.2);
+            backdrop-filter: blur(12px);
+            transition: all 0.35s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 212, 255, 0.65);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 35px -5px rgba(0, 136, 255, 0.25);
+        }
+
+        /* Анимация парения логотипа */
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+
+        .animate-float {
+            animation: floatLogo 5s ease-in-out infinite;
+        }
+
+        /* Фоновая сетка */
+        .bg-grid {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 136, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 136, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Канвас для неоновых искр на фоне */
+        #sparks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="bg-grid selection:bg-neonblue selection:text-white">
+
+    <!-- Канвас с парящими синими искрами (как на логотипе) -->
+    <canvas id="sparks-canvas"></canvas>
+
+    <!-- Фоновые световые пятна -->
+    <div class="fixed top-[-15%] left-[-10%] w-[500px] h-[500px] rounded-full bg-neonblue/15 blur-[130px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-15%] right-[-10%] w-[600px] h-[600px] rounded-full bg-neoncyan/10 blur-[150px] pointer-events-none z-0"></div>
+
+    <!-- Уведомление о начале загрузки (вместо alert) -->
+    <div id="download-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+        <div class="glass-card border-neoncyan/60 rounded-2xl p-4 shadow-2xl flex items-center gap-4 neon-box-glow">
+            <div class="w-12 h-12 rounded-xl bg-neonblue/20 border border-neoncyan/50 flex items-center justify-center shrink-0 text-neoncyan text-xl">
+                <i class="fa-solid fa-cloud-arrow-down animate-bounce"></i>
+            </div>
+            <div class="flex-1">
+                <h4 class="font-display font-bold text-sm text-white">Загрузка началась!</h4>
+                <p class="text-xs text-slate-300 mt-0.5">Файл <span class="text-neoncyan font-semibold">Brilliant_0.1.1005-beta.apk</span> скачивается напрямую в ваш браузер.</p>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white p-1 pointer-events-auto">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. ШАПКА САЙТА (HEADER) -->
+    <header class="sticky top-0 z-40 bg-darkbg/80 backdrop-blur-xl border-b border-neonblue/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Логотип и название -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <!-- Стилизованная сине-черная буква B в стиле логотипа -->
+                    <div class="relative w-11 h-11 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#0a1930] to-[#02050a] border border-neoncyan/50 shadow-[0_0_15px_rgba(0,136,255,0.5)] group-hover:shadow-[0_0_25px_rgba(0,212,255,0.8)] transition-all">
+                        <svg viewBox="0 0 100 100" class="w-8 h-8 overflow-visible">
+                            <defs>
+                                <linearGradient id="wingSilverBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e0f2fe"/>
+                                    <stop offset="50%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#0284c7"/>
+                                </linearGradient>
+                                <linearGradient id="bodyDeepBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00d4ff"/>
+                                    <stop offset="50%" stop-color="#0055ff"/>
+                                    <stop offset="100%" stop-color="#040d21"/>
+                                </linearGradient>
+                                <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="3" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                            </defs>
+                            <!-- Верхнее крыло буквы B -->
+                            <path d="M22 18 H88 C82 32 70 38 52 38 H32 L22 18 Z" fill="url(#wingSilverBlue)" filter="url(#neonGlow)"/>
+                            <!-- Средний изгиб и нижняя петля буквы B -->
+                            <path d="M26 43 H64 C60 53 50 56 36 56 H22 L14 82 H54 C74 82 82 70 76 56 C72 48 64 46 58 46" fill="none" stroke="url(#bodyDeepBlue)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
+                            <path d="M25 43 H62 C57 52 46 55 32 55 H22 L25 43 Z" fill="url(#bodyDeepBlue)"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-black text-xl tracking-wider text-white leading-none">
+                            BRILLIANT <span class="text-neoncyan">RP</span>
+                        </span>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-neonblue font-semibold mt-1">CRMP Mobile</span>
+                    </div>
+                </a>
+
+                <!-- Навигация (Десктоп) -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-sm font-semibold text-slate-200 hover:text-neoncyan transition-colors">Главная</a>
+                    <a href="#features" class="text-sm font-semibold text-slate-200 hover:text-neoncyan transition-colors">О проекте</a>
+                    <a href="#how-to-start" class="text-sm font-semibold text-slate-200 hover:text-neoncyan transition-colors">Как начать играть</a>
+                    <a href="#community" class="text-sm font-semibold text-slate-200 hover:text-neoncyan transition-colors">Сообщество</a>
+                </nav>
+
+                <!-- Кнопка скачивания в шапке + бургер для мобильных -->
+                <div class="flex items-center gap-3">
+                    <a href="https://www.dropbox.com/scl/fi/l211sx65ph6pmdkkaefuj/Brilliant_0.1.1005-beta.apk?rlkey=fmpdxr9jkksp9zqsap2wig2bw&st=jf61cvm2&dl=1" 
+                       download="Brilliant_0.1.1005-beta.apk"
+                       onclick="triggerDirectDownload(event, this.href)"
+                       class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl neon-btn font-display font-bold text-xs uppercase tracking-wider text-white cursor-pointer">
+                        <i class="fa-brands fa-android text-base"></i>
+                        <span>Скачать APK</span>
+                    </a>
+
+                    <!-- Мобильное меню кнопка -->
+                    <button id="mobile-menu-btn" aria-label="Открыть меню" class="md:hidden p-2.5 rounded-xl bg-cardbg border border-neonblue/30 text-slate-200 hover:text-neoncyan focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Выпадающее мобильное меню -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cardbg/95 backdrop-blur-xl border-b border-neonblue/30 px-4 pt-3 pb-6 space-y-3">
+            <a href="#home" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-200 hover:bg-neonblue/15 hover:text-neoncyan">Главная</a>
+            <a href="#features" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-200 hover:bg-neonblue/15 hover:text-neoncyan">О проекте</a>
+            <a href="#how-to-start" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-200 hover:bg-neonblue/15 hover:text-neoncyan">Как начать играть</a>
+            <a href="#community" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-200 hover:bg-neonblue/15 hover:text-neoncyan">Сообщество</a>
+            <div class="pt-2">
+                <a href="https://www.dropbox.com/scl/fi/l211sx65ph6pmdkkaefuj/Brilliant_0.1.1005-beta.apk?rlkey=fmpdxr9jkksp9zqsap2wig2bw&st=jf61cvm2&dl=1" 
+                   download="Brilliant_0.1.1005-beta.apk"
+                   onclick="triggerDirectDownload(event, this.href)"
+                   class="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl neon-btn font-display font-bold text-sm uppercase tracking-wider text-white">
+                    <i class="fa-brands fa-android text-lg"></i>
+                    <span>Скачать APK (0.1.1005-beta)</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. ГЛАВНЫЙ ЭКРАН (HERO-СЕКЦИЯ) -->
+    <main class="relative z-10">
+        <section id="home" class="pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    
+                    <!-- Левая колонка: Текст, онлайн и кнопка скачивания -->
+                    <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                        <!-- Бейдж версии и статуса -->
+                        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-neonblue/10 border border-neoncyan/40 text-xs sm:text-sm font-semibold text-neoncyan">
+                            <span class="relative flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neoncyan opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-neoncyan"></span>
+                            </span>
+                            <span>ОБТ ОТКРЫТ • ВЕРСИЯ 0.1.1005-BETA</span>
+                        </div>
+
+                        <!-- Заголовок -->
+                        <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase leading-tight tracking-tight">
+                            <span class="text-white">BRILLIANT RP —</span><br>
+                            <span class="bg-gradient-to-r from-[#0088ff] via-[#00d4ff] to-white bg-clip-text text-transparent neon-text-glow">
+                                ТВОЯ НОВАЯ ИСТОРИЯ В КРМП
+                            </span>
+                        </h1>
+
+                        <!-- Описание -->
+                        <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            Погрузись в атмосферу криминальной России прямо на своём смартфоне! Уникальный автопарк, проработанные фракции, реалистичная экономика и стабильный FPS без вылетов. Стань тем, кем всегда мечтал.
+                        </p>
+
+                        <!-- Крупная кнопка прямого скачивания APK -->
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <a id="main-download-btn"
+                               href="https://www.dropbox.com/scl/fi/l211sx65ph6pmdkkaefuj/Brilliant_0.1.1005-beta.apk?rlkey=fmpdxr9jkksp9zqsap2wig2bw&st=jf61cvm2&dl=1"
+                               download="Brilliant_0.1.1005-beta.apk"
+                               onclick="triggerDirectDownload(event, this.href)"
+                               class="w-full sm:w-auto px-8 py-4 rounded-2xl neon-btn flex items-center justify-center gap-4 text-left group cursor-pointer">
+                                <div class="w-12 h-12 rounded-xl bg-black/30 flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform">
+                                    <i class="fa-brands fa-android"></i>
+                                </div>
+                                <div>
+                                    <div class="font-display font-black text-base sm:text-lg uppercase tracking-wide text-white leading-tight">
+                                        СКАЧАТЬ ИГРУ (APK)
+                                    </div>
+                                    <div class="text-xs font-medium text-sky-100/90 mt-0.5">
+                                        Версия 0.1.1005-beta • Прямая загрузка
+                                    </div>
+                                </div>
+                            </a>
+
+                            <a href="#how-to-start" class="w-full sm:w-auto px-6 py-4 rounded-2xl glass-card hover:bg-neonblue/10 font-display font-bold text-sm uppercase tracking-wider text-slate-200 hover:text-white flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-play text-neoncyan text-lg"></i>
+                                <span>Инструкция</span>
+                            </a>
+                        </div>
+
+                        <!-- Мониторинг серверов (Онлайн-счетчик) -->
+                        <div class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto lg:mx-0">
+                            <!-- Сервер 1 -->
+                            <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-neonblue/15 border border-neonblue/40 flex items-center justify-center font-display font-black text-neoncyan">
+                                        01
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-white">SERVER #1 | AZURE</div>
+                                        <div class="text-xs text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                            <span>Онлайн: <strong id="online-s1">482</strong> / 1000</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="w-16 bg-slate-800/80 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-neonblue to-neoncyan h-full rounded-full" style="width: 48%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Общий онлайн -->
+                            <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-neoncyan/15 border border-neoncyan/40 flex items-center justify-center text-neoncyan">
+                                        <i class="fa-solid fa-users"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-white">ИГРОКОВ В СЕТИ</div>
+                                        <div class="text-xs text-neoncyan font-semibold mt-0.5">
+                                            Сейчас играют: <span id="total-online" class="text-white font-bold">482</span> чел.
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold px-2 py-1 rounded-lg bg-neonblue/20 text-neoncyan border border-neonblue/30">X2 PAYDAY</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка: Фирменная эмблема BRILLIANT RP в стиле логотипа -->
+                    <div class="lg:col-span-5 flex justify-center items-center">
+                        <div class="relative w-full max-w-[380px] aspect-square flex items-center justify-center animate-float">
+                            <!-- Неоновое гало позади логотипа -->
+                            <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-neonblue/30 via-neoncyan/20 to-transparent blur-2xl"></div>
+                            
+                            <!-- Карточка-щит с большим неоновым логотипом BRILLIANT RP -->
+                            <div class="relative w-full h-full rounded-3xl bg-gradient-to-b from-[#081226]/90 to-[#03060c]/95 border border-neoncyan/40 neon-box-glow flex flex-col items-center justify-center p-8">
+                                <!-- Крупная стилизованная B с крылом -->
+                                <svg viewBox="0 0 220 180" class="w-56 h-44 drop-shadow-[0_0_25px_rgba(0,136,255,0.8)]">
+                                    <defs>
+                                        <linearGradient id="heroWing" x1="0%" y1="0%" x2="100%" y2="80%">
+                                            <stop offset="0%" stop-color="#ffffff"/>
+                                            <stop offset="45%" stop-color="#38bdf8"/>
+                                            <stop offset="100%" stop-color="#0284c7"/>
+                                        </linearGradient>
+                                        <linearGradient id="heroBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#00d4ff"/>
+                                            <stop offset="55%" stop-color="#0055ff"/>
+                                            <stop offset="100%" stop-color="#06122b"/>
+                                        </linearGradient>
+                                        <linearGradient id="heroDarkAccent" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#020617"/>
+                                            <stop offset="100%" stop-color="#0088ff"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Верхнее серебристо-синее крыло -->
+                                    <path d="M58 25 H188 C176 50 150 62 112 62 H66 L58 25 Z" fill="url(#heroWing)"/>
+                                    <!-- Внутренний вырез крыла -->
+                                    <path d="M54 45 H165 C154 57 134 62 108 62 H48 L54 45 Z" fill="url(#heroDarkAccent)" opacity="0.85"/>
+                                    <!-- Средняя волна буквы B -->
+                                    <path d="M46 72 H132 C122 92 102 98 72 98 H38 L46 72 Z" fill="url(#heroBody)"/>
+                                    <!-- Нижняя массивная дуга буквы B -->
+                                    <path d="M36 106 L22 152 H104 C146 152 164 128 152 102 C145 88 130 82 116 82 L106 98 C120 98 130 106 128 118 C126 130 112 134 94 134 H50 L58 106 H36 Z" fill="url(#heroBody)"/>
+                                    <!-- Неоновая обводка-блик -->
+                                    <path d="M58 25 H188" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M22 152 L58 25" stroke="#00d4ff" stroke-width="2.5" stroke-linecap="round"/>
+                                </svg>
+
+                                <!-- Текст логотипа -->
+                                <div class="text-center mt-2">
+                                    <div class="font-display font-black italic text-3xl sm:text-4xl tracking-wider bg-gradient-to-b from-white via-sky-100 to-sky-400 bg-clip-text text-transparent drop-shadow-[0_4px_12px_rgba(0,136,255,0.6)]">
+                                        BRILLIANT
+                                    </div>
+                                    <div class="font-display font-black italic text-2xl tracking-widest text-neonblue neon-text-glow -mt-1">
+                                        RP
+                                    </div>
+                                </div>
+
+                                <!-- Декоративные уголки -->
+                                <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-neoncyan rounded-tl-lg"></div>
+                                <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-neoncyan rounded-tr-lg"></div>
+                                <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-neoncyan rounded-bl-lg"></div>
+                                <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-neoncyan rounded-br-lg"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. СЕКЦИЯ "КАК НАЧАТЬ ИГРАТЬ" -->
+        <section id="how-to-start" class="py-20 border-t border-neonblue/15 bg-gradient-to-b from-transparent via-[#060d1b]/60 to-transparent">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-neoncyan">Быстрый старт за 3 минуты</span>
+                    <h2 class="font-display font-black text-3xl sm:text-4xl uppercase text-white mt-2">
+                        КАК НАЧАТЬ <span class="text-neonblue">ИГРАТЬ?</span>
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-3">
+                        Всего три простых шага отделяют тебя от захватывающих приключений на серверах BRILLIANT RP.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Шаг 1 -->
+                    <div class="glass-card rounded-3xl p-8 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-6 font-display font-black text-8xl text-neonblue/10 group-hover:text-neoncyan/15 transition-colors select-none">
+                            01
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neonblue to-neoncyan flex items-center justify-center text-white text-2xl shadow-[0_0_20px_rgba(0,136,255,0.5)] mb-6">
+                            <i class="fa-solid fa-download"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Скачай лаунчер APK</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Нажми на кнопку скачивания на сайте. Файл <span class="text-slate-200 font-medium">Brilliant_0.1.1005-beta.apk</span> загрузится напрямую на твоё Android-устройство.
+                        </p>
+                        <a href="https://www.dropbox.com/scl/fi/l211sx65ph6pmdkkaefuj/Brilliant_0.1.1005-beta.apk?rlkey=fmpdxr9jkksp9zqsap2wig2bw&st=jf61cvm2&dl=1" 
+                           download="Brilliant_0.1.1005-beta.apk"
+                           onclick="triggerDirectDownload(event, this.href)"
+                           class="inline-flex items-center gap-2 text-sm font-bold text-neoncyan hover:text-white transition-colors">
+                            <span>Загрузить сейчас</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+
+                    <!-- Шаг 2 -->
+                    <div class="glass-card rounded-3xl p-8 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-6 font-display font-black text-8xl text-neonblue/10 group-hover:text-neoncyan/15 transition-colors select-none">
+                            02
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neonblue to-neoncyan flex items-center justify-center text-white text-2xl shadow-[0_0_20px_rgba(0,136,255,0.5)] mb-6">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Установи и загрузи кэш</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Открой скачанный APK-файл, разреши установку из неизвестных источников, запусти лаунчер и дождись автоматической загрузки игровых файлов.
+                        </p>
+                    </div>
+
+                    <!-- Шаг 3 -->
+                    <div class="glass-card rounded-3xl p-8 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-6 font-display font-black text-8xl text-neonblue/10 group-hover:text-neoncyan/15 transition-colors select-none">
+                            03
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-neonblue to-neoncyan flex items-center justify-center text-white text-2xl shadow-[0_0_20px_rgba(0,136,255,0.5)] mb-6">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Введи ник и заходи</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Придумай уникальный RolePlay никнейм в формате <span class="text-neoncyan font-semibold">Имя_Фамилия</span> (например, <span class="text-slate-200">Ivan_Petrov</span>), выбери сервер и начни игру!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. СЕКЦИЯ ОСОБЕННОСТЕЙ ПРОЕКТА -->
+        <section id="features" class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-neoncyan">Почему выбирают нас</span>
+                    <h2 class="font-display font-black text-3xl sm:text-4xl uppercase text-white mt-2">
+                        ОСОБЕННОСТИ <span class="text-neonblue">BRILLIANT RP</span>
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-3">
+                        Мы создали игровой мир, продуманный до мельчайших деталей, чтобы каждый игрок чувствовал себя частью большого живого мегаполиса.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Особенность 1 -->
+                    <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-neonblue/15 border border-neoncyan/40 flex items-center justify-center text-neoncyan text-xl mb-5">
+                                <i class="fa-solid fa-car-sport fa-car"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-2.5">Реалистичная карта и автопарк</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Сотни детализированных автомобилей от отечественной классики до элитных гиперкаров с тюнингом, винилами и реальным звуком моторов.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-neoncyan font-semibold">
+                            <span>350+ моделей авто</span>
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                    </div>
+
+                    <!-- Особенность 2 -->
+                    <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-neonblue/15 border border-neoncyan/40 flex items-center justify-center text-neoncyan text-xl mb-5">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-2.5">Фракции и криминал</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Вступай в ряды МВД, ФСБ, Армии или Правительства, либо возглавь собственную ОПГ и сражайся за контроль над территориями и бизнесами.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-neoncyan font-semibold">
+                            <span>18+ организаций</span>
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                    </div>
+
+                    <!-- Особенность 3 -->
+                    <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-neonblue/15 border border-neoncyan/40 flex items-center justify-center text-neoncyan text-xl mb-5">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-2.5">Оптимизация под слабые устройства</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Плавная картинка и высокий FPS даже на бюджетных смартфонах благодаря глубокой переработке текстур и игрового движка.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-neoncyan font-semibold">
+                            <span>Стабильные 60-90 FPS</span>
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                    </div>
+
+                    <!-- Особенность 4 -->
+                    <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-neonblue/15 border border-neoncyan/40 flex items-center justify-center text-neoncyan text-xl mb-5">
+                                <i class="fa-solid fa-microphone-lines"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-2.5">Свой голосовой чат</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Кристально чистый 3D-звук для удобного общения с друзьями, отыгрыша RP-ситуаций и координации действий в реальном времени.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-neoncyan font-semibold">
+                            <span>HD Voice Chat</span>
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БАННЕР ПРИЗЫВА К ДЕЙСТВИЮ И СООБЩЕСТВО -->
+        <section id="community" class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="relative rounded-3xl overflow-hidden border border-neoncyan/40 bg-gradient-to-r from-[#071329] via-[#0b1f42] to-[#061022] p-8 sm:p-12 lg:p-16 neon-box-glow">
+                    <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">
+                        <div class="max-w-2xl">
+                            <h2 class="font-display font-black text-2xl sm:text-4xl uppercase text-white">
+                                ГОТОВ НАЧАТЬ СВОЙ ПУТЬ В <span class="text-neoncyan">BRILLIANT RP?</span>
+                            </h2>
+                            <p class="text-slate-300 text-sm sm:text-base mt-3">
+                                Скачивай официальный APK-лаунчер прямо сейчас и присоединяйся к нашему дружному сообществу в социальных сетях, чтобы следить за обновлениями и промокодами!
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0 w-full sm:w-auto">
+                            <a href="https://www.dropbox.com/scl/fi/l211sx65ph6pmdkkaefuj/Brilliant_0.1.1005-beta.apk?rlkey=fmpdxr9jkksp9zqsap2wig2bw&st=jf61cvm2&dl=1" 
+                               download="Brilliant_0.1.1005-beta.apk"
+                               onclick="triggerDirectDownload(event, this.href)"
+                               class="w-full sm:w-auto px-8 py-4 rounded-2xl neon-btn font-display font-black text-sm uppercase tracking-wider text-white flex items-center justify-center gap-3 cursor-pointer">
+                                <i class="fa-solid fa-download text-lg"></i>
+                                <span>СКАЧАТЬ APK (0.1.1005-BETA)</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 5. ФУТЕР (FOOTER) -->
+    <footer class="relative z-10 border-t border-neonblue/20 bg-[#020408] pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8 pb-8 border-b border-white/10">
+                <!-- Лого в футере -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-neonblue/20 border border-neoncyan/40 flex items-center justify-center font-display font-black text-xl text-neoncyan">
+                        B
+                    </div>
+                    <div>
+                        <div class="font-display font-black text-lg tracking-wider text-white">
+                            BRILLIANT <span class="text-neoncyan">RP</span>
+                        </div>
+                        <div class="text-xs text-slate-400">Лучший CRMP Mobile проект</div>
+                    </div>
+                </div>
+
+                <!-- Ссылки на соцсети (Discord, Telegram, VK) -->
+                <div class="flex items-center gap-4">
+                    <a href="https://discord.com" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="w-11 h-11 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white hover:border-neoncyan text-lg">
+                        <i class="fa-brands fa-discord"></i>
+                    </a>
+                    <a href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="w-11 h-11 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white hover:border-neoncyan text-lg">
+                        <i class="fa-brands fa-telegram"></i>
+                    </a>
+                    <a href="https://vk.com" target="_blank" rel="noopener noreferrer" aria-label="VK" class="w-11 h-11 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white hover:border-neoncyan text-lg">
+                        <i class="fa-brands fa-vk"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Копирайт -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 BRILLIANT RP. Все права защищены.</p>
+                <p>Проект не связан с Rockstar Games или Take-Two Interactive.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- СКРИПТЫ: Прямое скачивание без приложений, мобильное меню, анимация искр -->
+    <script>
+        // Прямая ссылка на автоскачивание APK (dl=1 обеспечивает прямую отдачу файла)
+        const APK_DIRECT_URL = "https://www.dropbox.com/scl/fi/l211sx65ph6pmdkkaefuj/Brilliant_0.1.1005-beta.apk?rlkey=fmpdxr9jkksp9zqsap2wig2bw&st=jf61cvm2&dl=1";
+
+        /**
+         * Функция прямого скачивания APK в браузере без открытия сторонних приложений (например, Dropbox app)
+         */
+        function triggerDirectDownload(event, url) {
+            if (event) {
+                event.preventDefault();
+            }
+            const targetUrl = url || APK_DIRECT_URL;
+
+            // Показываем красивое уведомление пользователю
+            showToast();
+
+            // Создаём скрытый iframe для мгновенного запуска системного загрузчика браузера
+            // без редиректа страницы и без перехвата deep-link приложением Dropbox
+            let downloadFrame = document.getElementById('hidden-apk-downloader');
+            if (!downloadFrame) {
+                downloadFrame = document.createElement('iframe');
+                downloadFrame.id = 'hidden-apk-downloader';
+                downloadFrame.style.display = 'none';
+                document.body.appendChild(downloadFrame);
+            }
+            downloadFrame.src = targetUrl;
+
+            // Резервный триггер через скрытую ссылку с атрибутом download
+            const tempLink = document.createElement('a');
+            tempLink.href = targetUrl;
+            tempLink.setAttribute('download', 'Brilliant_0.1.1005-beta.apk');
+            tempLink.style.display = 'none';
+            document.body.appendChild(tempLink);
+            tempLink.click();
+            setTimeout(() => {
+                if (tempLink.parentNode) {
+                    tempLink.parentNode.removeChild(tempLink);
+                }
+            }, 1000);
+        }
+
+        // Управление уведомлением (Toast)
+        let toastTimeout;
+        function showToast() {
+            const toast = document.getElementById('download-toast');
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 6000);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('download-toast');
+            toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            toast.classList.remove('translate-y-0', 'opacity-100');
+        }
+
+        // Мобильное меню
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Плавное живое обновление онлайн-счетчика для атмосферы живого сервера
+        setInterval(() => {
+            const s1El = document.getElementById('online-s1');
+            const totalEl = document.getElementById('total-online');
+            if (s1El && totalEl) {
+                let current = parseInt(s1El.textContent, 10) || 482;
+                const delta = Math.floor(Math.random() * 5) - 2; // от -2 до +2
+                current = Math.max(460, Math.min(540, current + delta));
+                s1El.textContent = current;
+                totalEl.textContent = current;
+            }
+        }, 4500);
+
+        // Анимация парящих синих неоновых искр на фоне (как на сине-черном логотипе)
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('sparks-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Spark {
+                constructor() {
+                    this.reset(true);
+                }
+                reset(initial = false) {
+                    this.x = Math.random() * width;
+                    this.y = initial ? Math.random() * height : height + 10;
+                    this.size = Math.random() * 2.2 + 0.6;
+                    this.speedY = -(Math.random() * 0.7 + 0.25);
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.alpha = Math.random() * 0.6 + 0.2;
+                    this.color = Math.random() > 0.4 ? '#00d4ff' : '#0088ff';
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    if (this.y < -10) {
+                        this.reset(false);
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            const count = window.innerWidth < 768 ? 28 : 55;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Spark());
+            }
+
+            function animateSparks() {
+                ctx.clearRect(0, 0, width, height);
+                for (let p of particles) {
+                    p.update();
+                    p.draw();
+                }
+                requestAnimationFrame(animateSparks);
+            }
+
+            animateSparks();
+        });
+    </script>
+</body>
+</html>
+```
